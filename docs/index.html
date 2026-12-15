@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API de Pedidos · Desafio Jitterbit</title>
+  <meta name="description" content="Documentação e demonstração interativa da API REST de pedidos (Node.js, Express e MongoDB).">
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --borda: #334155; --texto: #e2e8f0; --suave: #94a3b8; --azul: #38bdf8; --verde: #4ade80; --amarelo: #facc15; --vermelho: #f87171; --roxo: #c084fc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--texto); line-height: 1.5; }
+    header { padding: 3rem 1.5rem 2rem; text-align: center; border-bottom: 1px solid var(--borda); }
+    header h1 { margin: 0 0 .5rem; font-size: 2rem; }
+    header p { margin: 0; color: var(--suave); }
+    .links { margin-top: 1rem; display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+    .links a { color: var(--azul); text-decoration: none; border: 1px solid var(--borda); padding: .4rem .9rem; border-radius: 999px; }
+    .links a:hover { border-color: var(--azul); }
+    main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    h2 { margin-top: 2.5rem; font-size: 1.3rem; }
+    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid var(--borda); vertical-align: top; }
+    th { color: var(--suave); font-weight: 600; }
+    code, pre, textarea, select, input { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+    pre { background: #020617; border: 1px solid var(--borda); border-radius: 8px; padding: 1rem; overflow: auto; margin: 0; font-size: .85rem; }
+    .m { display: inline-block; min-width: 4.2rem; font-weight: 700; font-size: .8rem; }
+    .GET { color: var(--verde); } .POST { color: var(--amarelo); } .PUT { color: var(--azul); } .DELETE { color: var(--vermelho); }
+    .seta { color: var(--roxo); }
+    label { display: block; font-size: .85rem; color: var(--suave); margin: .75rem 0 .3rem; }
+    select, input, textarea { width: 100%; background: #020617; color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: .6rem; font-size: .9rem; }
+    textarea { min-height: 220px; resize: vertical; }
+    .linha { display: flex; gap: .5rem; }
+    .linha > :first-child { flex: 0 0 9rem; }
+    button { background: var(--azul); color: #020617; border: 0; border-radius: 8px; padding: .65rem 1.2rem; font-weight: 700; cursor: pointer; margin-top: 1rem; }
+    button.sec { background: transparent; color: var(--suave); border: 1px solid var(--borda); }
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--amarelo); outline-offset: 2px; }
+    .status { font-weight: 700; margin-bottom: .5rem; }
+    .ok { color: var(--verde); } .erro { color: var(--vermelho); }
+    .aviso { color: var(--suave); font-size: .85rem; }
+    footer { text-align: center; color: var(--suave); padding: 2rem; border-top: 1px solid var(--borda); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>API de Pedidos</h1>
+    <p>API REST em Node.js, Express e MongoDB · desafio técnico Jitterbit</p>
+    <div class="links">
+      <a href="#demo">▶ Testar a API aqui</a>
+      <a href="https://github.com/renatotester/Desafio_jitterbit">Código no GitHub</a>
+    </div>
+  </header>
+
+  <main>
+    <h2>Endpoints</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Método e rota</th><th>O que faz</th><th>Respostas</th></tr></thead>
+        <tbody>
+          <tr><td><span class="m POST">POST</span><code>/order</code></td><td>Cria um pedido</td><td>201 criado · 400 dados inválidos · 409 número repetido</td></tr>
+          <tr><td><span class="m GET">GET</span><code>/order/:orderId</code></td><td>Busca um pedido pelo número</td><td>200 · 404</td></tr>
+          <tr><td><span class="m GET">GET</span><code>/order/list</code></td><td>Lista todos os pedidos</td><td>200</td></tr>
+          <tr><td><span class="m PUT">PUT</span><code>/order/:orderId</code></td><td>Atualiza <code>valorTotal</code> e/ou <code>items</code></td><td>200 · 400 · 404</td></tr>
+          <tr><td><span class="m DELETE">DELETE</span><code>/order/:orderId</code></td><td>Remove um pedido</td><td>204 · 404</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Mapeamento dos campos</h2>
+    <p class="aviso">O pedido chega em português e é salvo (e devolvido) no formato abaixo.</p>
+    <div class="grade">
+      <div class="card"><div class="status">Entrada (corpo do POST)</div><pre id="ex-entrada"></pre></div>
+      <div class="card"><div class="status">Salvo no banco</div><pre id="ex-saida"></pre></div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <table>
+        <tr><td><code>numeroPedido</code> <span class="seta">→</span> <code>orderId</code></td><td><code>valorTotal</code> <span class="seta">→</span> <code>value</code></td><td><code>dataCriacao</code> <span class="seta">→</span> <code>creationDate</code> (ISO 8601)</td></tr>
+        <tr><td><code>idItem</code> <span class="seta">→</span> <code>productId</code></td><td><code>quantidadeItem</code> <span class="seta">→</span> <code>quantity</code></td><td><code>valorItem</code> <span class="seta">→</span> <code>price</code></td></tr>
+      </table>
+    </div>
+
+    <h2 id="demo">Testar a API</h2>
+    <p class="aviso">Demonstração no navegador: usa a mesma validação e o mesmo mapeamento da API real, e guarda os pedidos só neste navegador. Para rodar o servidor de verdade, veja o README.</p>
+    <div class="grade">
+      <form class="card" id="form">
+        <div class="linha">
+          <div>
+            <label for="metodo">Requisição</label>
+            <select id="metodo">
+              <option value="POST /order">POST /order</option>
+              <option value="GET /order/:orderId">GET /order/:orderId</option>
+              <option value="GET /order/list">GET /order/list</option>
+              <option value="PUT /order/:orderId">PUT /order/:orderId</option>
+              <option value="DELETE /order/:orderId">DELETE /order/:orderId</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <label for="orderId">orderId</label>
+            <input id="orderId" value="v10089015vdb-01" autocomplete="off">
+          </div>
+        </div>
+        <label for="corpo">Corpo (JSON)</label>
+        <textarea id="corpo" spellcheck="false"></textarea>
+        <button type="submit">Enviar</button>
+        <button type="button" class="sec" id="limpar">Apagar pedidos da demonstração</button>
+      </form>
+      <div class="card" aria-live="polite">
+        <div class="status" id="resp-status">Resposta</div>
+        <pre id="resp-corpo">Escolha uma requisição e clique em Enviar.</pre>
+      </div>
+    </div>
+  </main>
+
+  <footer>Feito por Renato Bernardo · Node.js · Express · MongoDB · Mongoose · testes com node:test</footer>
+
+  <script src="orderMapper.js"></script>
+  <script>
+    const { mapearNovoPedido, mapearAtualizacao } = window.OrderMapper;
+    const CHAVE = 'demo-pedidos-jitterbit';
+    const exemplo = {
+      numeroPedido: 'v10089015vdb-01',
+      valorTotal: 10000,
+      dataCriacao: '2023-07-19T12:24:11.5299601+00:00',
+      items: [{ idItem: '2434', quantidadeItem: 1, valorItem: 1000 }],
+    };
+    const exemploPut = { valorTotal: 2500, items: [{ idItem: '99', quantidadeItem: 2, valorItem: 1250 }] };
+    const json = (o) => JSON.stringify(o, null, 2);
+
+    document.getElementById('ex-entrada').textContent = json(exemplo);
+    document.getElementById('ex-saida').textContent = json(mapearNovoPedido(exemplo).pedido);
+
+    const ler = () => JSON.parse(localStorage.getItem(CHAVE) || '{}');
+    const gravar = (db) => localStorage.setItem(CHAVE, JSON.stringify(db));
+
+    // Mesmo comportamento do controller da API (src/controllers/orderController.js)
+    function api(metodo, id, corpo) {
+      const db = ler();
+      const agora = new Date().toISOString();
+      if (metodo === 'POST /order') {
+        const { erros, pedido } = mapearNovoPedido(corpo);
+        if (erros) return [400, { erros }];
+        if (db[pedido.orderId]) return [409, { erro: 'Já existe um pedido com esse número.' }];
+        db[pedido.orderId] = { ...pedido, createdAt: agora, updatedAt: agora };
+        gravar(db);
+        return [201, db[pedido.orderId]];
+      }
+      if (metodo === 'GET /order/list') return [200, Object.values(db)];
+      if (!db[id]) return [404, { erro: 'Pedido não encontrado.' }];
+      if (metodo === 'GET /order/:orderId') return [200, db[id]];
+      if (metodo === 'PUT /order/:orderId') {
+        const { erros, mudancas } = mapearAtualizacao(corpo);
+        if (erros) return [400, { erros }];
+        db[id] = { ...db[id], ...mudancas, updatedAt: agora };
+        gravar(db);
+        return [200, db[id]];
+      }
+      delete db[id];
+      gravar(db);
+      return [204, null];
+    }
+
+    const metodo = document.getElementById('metodo');
+    const corpo = document.getElementById('corpo');
+    const orderId = document.getElementById('orderId');
+    const respStatus = document.getElementById('resp-status');
+    const respCorpo = document.getElementById('resp-corpo');
+
+    function ajustarCampos() {
+      const m = metodo.value;
+      orderId.disabled = !m.includes(':orderId');
+      corpo.disabled = !(m.startsWith('POST') || m.startsWith('PUT'));
+      corpo.value = m.startsWith('POST') ? json(exemplo) : m.startsWith('PUT') ? json(exemploPut) : '';
+    }
+    metodo.addEventListener('change', ajustarCampos);
+    ajustarCampos();
+
+    document.getElementById('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const m = metodo.value;
+      let dados;
+      if (!corpo.disabled) {
+        try { dados = JSON.parse(corpo.value); }
+        catch { return mostrar(400, { erro: 'JSON inválido no corpo da requisição.' }, m); }
+      }
+      const [status, resposta] = api(m, orderId.value.trim(), dados);
+      mostrar(status, resposta, m);
+    });
+
+    function mostrar(status, resposta, m) {
+      const rota = m.replace(':orderId', encodeURIComponent(orderId.value.trim()));
+      respStatus.textContent = `${rota} → ${status}`;
+      respStatus.className = 'status ' + (status < 400 ? 'ok' : 'erro');
+      respCorpo.textContent = resposta === null ? '(sem corpo)' : json(resposta);
+    }
+
+    document.getElementById('limpar').addEventListener('click', () => {
+      localStorage.removeItem(CHAVE);
+      respStatus.textContent = 'Resposta';
+      respStatus.className = 'status';
+      respCorpo.textContent = 'Pedidos da demonstração apagados.';
+    });
+  </script>
+</body>
+</html>
