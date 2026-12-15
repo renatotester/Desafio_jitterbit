@@ -17,7 +17,7 @@
     .links a:hover { border-color: var(--azul); }
     main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
     h2 { margin-top: 2.5rem; font-size: 1.3rem; }
-    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1rem; }
     .card { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 1.25rem; }
     table { width: 100%; border-collapse: collapse; font-size: .95rem; }
     .card { overflow-x: auto; } td code { overflow-wrap: anywhere; } /* sem rolagem lateral em telas de 320 px (WCAG 1.4.10) */
