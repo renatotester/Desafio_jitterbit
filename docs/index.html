@@ -20,6 +20,7 @@
     .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
     .card { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 1.25rem; }
     table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    .card { overflow-x: auto; } td code { overflow-wrap: anywhere; } /* sem rolagem lateral em telas de 320 px (WCAG 1.4.10) */
     th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid var(--borda); vertical-align: top; }
     th { color: var(--suave); font-weight: 600; }
     code, pre, textarea, select, input { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
